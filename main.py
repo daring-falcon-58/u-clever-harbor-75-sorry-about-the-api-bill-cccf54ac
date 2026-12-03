@@ -49,6 +49,10 @@ def validate(entry: str) -> None:
     """Reject any entry that breaks the brief's constraints, with a clear error."""
     if not entry or not entry.strip():
         raise ValueError("entry is empty or only whitespace: gate needs 1-140 characters")
+    if entry != entry.strip():
+        # A leading/trailing space would silently change the graded bytes
+        # (and the sha256) while looking identical in a diff — fail loudly.
+        raise ValueError("entry has leading or trailing whitespace")
     if not 1 <= len(entry) <= MAX_CHARS:
         raise ValueError(
             f"entry is {len(entry)} chars, outside the 1-{MAX_CHARS} gate"
